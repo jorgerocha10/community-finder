@@ -4,7 +4,7 @@ export const METRICS = [
   { key: "value", label: "Home value", better: "low", w: 3, fmt: "money",
     note: "Median 2026 assessed value of single detached homes" },
   { key: "pcrime", label: "Property crime", better: "low", w: 2, fmt: "rate",
-    note: "Per 100,000 residents, 2020, by city service area" },
+    note: "Per 100,000 residents, 2020, by city service area (Calgary Equity Index)" },
   { key: "vcrime", label: "Violent crime", better: "low", w: 2, fmt: "rate",
     note: "Per 100,000 residents, 2020, by city service area" },
   { key: "schools", label: "Elementary schools", better: "high", w: 2, fmt: "int",

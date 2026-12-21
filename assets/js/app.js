@@ -11,7 +11,7 @@ const SECTORS = ["Centre", "North", "Northeast", "East", "Southeast", "South", "
 
 const fmt = {
   money: v => v >= 1e6 ? `$${(v / 1e6).toFixed(2)}M` : `$${Math.round(v / 1000)}k`,
-  rate: v => Math.round(v).toLocaleString("en-CA"),
+  rate: v => v < 100 ? v.toFixed(1) : Math.round(v).toLocaleString("en-CA"),
   int: v => Math.round(v).toLocaleString("en-CA"),
   km: v => `${v.toFixed(1)} km`,
   pct: v => `${Math.round(v)}%`,
@@ -122,7 +122,7 @@ function list() {
   if (sel && !top.includes(sel)) top.push(sel);
   $("list").innerHTML = top.map(s => `<li data-c="${esc(s.row.code)}" class="${s.row.code === S.sel ? "on" : ""}" tabindex="0">
     <span class="r">${s.rank}</span>
-    <span class="n">${esc(s.row.name)}<small>${esc(s.row.sector)} · ${show(BY.value, s.row.value)} · ${show(BY.pcrime, s.row.pcrime)} property crimes</small></span>
+    <span class="n">${esc(s.row.name)}<small>${esc(s.row.sector)} · ${show(BY.value, s.row.value)} · ${meta.crime?.source === "cps" ? `${show(BY.pcrime, s.row.pcrime)} property crimes per 1,000` : `${show(BY.pcrime, s.row.pcrime)} property crimes per 100k`}</small></span>
     <span class="s">${Math.round(s.score)}</span>${stackBar(s)}</li>`).join("");
 }
 
@@ -182,7 +182,8 @@ function strips() {
   if (!s) { $("dName").textContent = "Pick a community"; $("strips").innerHTML = ""; $("dFigs").innerHTML = ""; return; }
   const r = s.row;
   $("dName").textContent = r.name;
-  $("dMeta").textContent = `${r.sector} · ${r.srg} · built mostly ${r.structure.toLowerCase()} · ${fmt.int(r.pop)} residents · nearest CTrain ${r.lrtName}`;
+  const trend = r.crimeChange == null ? "" : ` · crime ${r.crimeChange > 0 ? "up" : r.crimeChange < 0 ? "down" : "flat"}${r.crimeChange ? " " + Math.abs(r.crimeChange) + "%" : ""} on the year before`;
+  $("dMeta").textContent = `${r.sector} · ${r.srg} · built mostly ${r.structure.toLowerCase()} · ${fmt.int(r.pop)} residents · nearest CTrain ${r.lrtName}${trend}`;
   $("dFigs").innerHTML = [
     [s.rank ? `#${s.rank}` : "out", s.rank ? `of ${result.kept.length} for you` : "outside your filters"],
     [`${Math.round(s.score)}`, result.anchor ? `likeness to ${esc(result.anchor.name)}` : "score out of 100"],
@@ -193,7 +194,7 @@ function strips() {
   $("strips").innerHTML = order.map(m => {
     const p = pct[s.i][m.key];
     const word = p == null ? "" : p >= 75 ? "better than most" : p >= 50 ? "better than half" : p >= 25 ? "below the middle" : "among the weakest";
-    return `<div class="strip ${S.w[m.key] ? "" : "off"}"><div class="t">${esc(m.label)}<b>${show(m, r[m.key])}</b><small>${word}</small></div>
+    return `<div class="strip ${S.w[m.key] ? "" : "off"}"><div class="t" title="${esc(m.note)}">${esc(m.label)}<b>${show(m, r[m.key])}</b><small>${word}</small></div>
       <svg data-m="${m.key}" role="img" aria-label="${esc(m.label)} for ${esc(r.name)} compared with every community"></svg></div>`;
   }).join("");
   drawStrips();
@@ -313,6 +314,12 @@ async function start(hotData) {
     console.error(err);
     return;
   }
+  if (meta.crime?.source === "cps") {
+    const [a, b] = meta.crime.period, mon = s => new Date(+s.slice(0, 4), +s.slice(5) - 1, 1).toLocaleString("en-CA", { month: "short", year: "numeric" });
+    BY.pcrime.note = `Break-ins and thefts per 1,000 residents, ${mon(a)} to ${mon(b)}, Calgary Police`;
+    BY.vcrime.note = `Assaults, robberies and other violence per 1,000 residents, ${mon(a)} to ${mon(b)}, Calgary Police`;
+    $("dataNote").textContent = `All figures come from the City of Calgary open data portal, except crime, which comes from the Calgary Police Service's community crime data for ${mon(a)} to ${mon(b)}. The police round counts of 1 to 5 to 2. Walk, transit, green space and graduation figures come from the Calgary Equity Index, which reports them for 113 service areas, so neighbouring communities share those values.`;
+  }
   for (const m of METRICS) {
     const v = rows.map(r => r[m.key]).filter(x => x != null).sort((a, b) => a - b);
     cityMedian[m.key] = v.length ? v[Math.floor(v.length / 2)] : null;
@@ -321,7 +328,7 @@ async function start(hotData) {
   try { saved = JSON.parse(localStorage.getItem(KEY)); } catch {}
   restore(hotData && Object.keys(hotData).length ? hotData : saved);
   $("sources").innerHTML = (meta.sources || []).map(s =>
-    `<li><a href="https://data.calgary.ca/d/${esc(s.id)}" target="_blank" rel="noopener">${esc(s.name)}</a>: ${esc(s.use)}</li>`).join("")
+    `<li><a href="${esc(s.url || "https://data.calgary.ca/d/" + s.id)}" target="_blank" rel="noopener">${esc(s.name)}</a>: ${esc(s.use)}</li>`).join("")
     + `<li>Data snapshot built ${esc(meta.built)}.</li>`;
   wire();
   compute();

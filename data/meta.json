@@ -1,5 +1,8 @@
 {
   "built": "2026-12-21",
+  "crime": {
+    "source": "equity"
+  },
   "communities": 204,
   "cityMedianValue": 761000.0,
   "sources": [
