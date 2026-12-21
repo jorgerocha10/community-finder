@@ -1,27 +1,90 @@
-/**********community-finder**********/
+# Calgary community finder
 
-Welcome to the City of Calgary Community Finder! This repository retrieves multiple datasets from the City of Calgary's open data portal and generates a structured, normalized dataset. This dataset is then utilized by a Euclidean distance script to rank, based on user input, the best communities to live in. 
+A web app that ranks every residential community in Calgary on what matters to you. Move the sliders for home value, crime, schools, green space, CTrain access and commute distance, set a budget and the sectors you'd consider, and the map, the ranked list and the charts update as you go.
 
-/commFinder.py/ 
+The first version of this project (2023, now in [`legacy/`](legacy/)) helped pick the neighbourhood for a house. This is a rewrite of the same idea with fresh data, a map of the real community boundaries and a ranking you can see working.
 
-This script contains a Python script for analyzing community data in Calgary, Canada. The script retrieves data from several datasets using the Socrata API, including property assessment values, criminality statistics, community services, parks, schools, and communities information.
+## What it does
 
-The script requires the pandas, geopandas, sodapy, and matplotlib libraries to be installed. It also requires an API token to access the Socrata datasets, which can be obtained from the City of Calgary Open Data Portal. The API token should be stored in a separate creds.py file, which is imported in the script.
+- **Choropleth map** of all 204 residential communities with population, coloured by your score or by any single measure. CTrain stations and schools can be shown on top.
+- **Ranked list** with a stacked bar per community showing where its score comes from (cost, safety, schools, green space, getting around, people).
+- **Two ranking modes.** *Rank by what matters* scores each community from 0 to 100. *Find places like…* takes a community you already like and finds the ones closest to it on the same weights. That second mode is the old Euclidean "closest match" idea, rebuilt.
+- **Presets** (young family, train commuter, urban walker, best value, quiet and green) as starting points, then every weight and its direction can be changed.
+- **Filters** for home value, sector, established or developing areas and minimum population.
+- **Community profile** with a strip chart per measure placing the community among all others, with the city median marked.
+- **Score against home value** scatter, to spot communities that give a lot for the money, and a count of matches by sector.
 
-The main functionalities of the script include:
+## Run it
 
-Retrieving property assessment values for properties in Calgary from the "PROPERTY ASSESSMENT VALUE DATASET" and calculating the median assessed value for each community.
-Retrieving criminality statistics from the "CRIMINALITY DATASET" and calculating the median resident count and total crime count for each community. The script also calculates the criminality rate, which is the number of crimes per 100 residents, and stores the results in a dataframe.
-Retrieving community services data from the "COMMUNITY SERVICES DATASET" and counting the number of services in each community.
-Retrieving parks data from the "PARKS DATASET" and counting the number of active parks in each community.
-Retrieving schools data from the "SCHOOLS DATASET" and creating a GeoDataFrame with the school locations.
-Retrieving communities information from the "COMMUNITIES INFORMATION DATASET" and creating a GeoDataFrame with the community boundaries.
-The script then merges the data from the different datasets into a final GeoDataFrame, which can be used for further analysis or visualization. The final GeoDataFrame includes community codes, names, criminality rate, resident count, total crime count, number of community services, number of active parks, and community boundaries. The script also generates plots using matplotlib to visualize the data, including a bar chart of the top 10 communities with the highest and lowest criminality rates, and a map of the communities in Calgary color-coded by criminality rate.
+It's a static site with no build step. Serve the folder over http, because the page loads its data with `fetch`:
 
-Note: The script is limited to retrieving a maximum of 2 million records from each dataset due to API limitations. If more data is needed, the limit parameter in the client.get() function can be adjusted accordingly.
+```bash
+python -m http.server 8000
+# then open http://localhost:8000
+```
 
-/**********commRanking.py**********/
+To publish it, turn on GitHub Pages for this repository (Settings, Pages, deploy from a branch, root folder).
 
-This Python code utilizes various data processing and analysis libraries such as pandas, sklearn, scipy, and matplotlib to implement a community ranking system for the City of Calgary. The score_and_rank() function takes in user-defined input parameters for crime rate, value, services, parks, schools, and stations. It then reads a CSV file containing community data into a pandas dataframe, normalizes the data using MinMaxScaler, calculates the Euclidean distance between the user input and each community, sorts the communities based on distance, assigns a rank to each community, and returns the resulting dataframe.
+## Refresh the data
 
-To use the code, you can call the score_and_rank() function with your desired input values to obtain a ranked list of communities. An example usage of the function is provided at the end of the code, where it is called with some example input values and the resulting dataframe is printed to the console. Additionally, the resulting dataframe is saved to a new CSV file named "data2.csv" for further analysis or visualization.
+The pipeline uses only the Python standard library and needs no API token.
+
+```bash
+python pipeline/build_data.py fetch   # download fresh extracts from data.calgary.ca into pipeline/raw/
+python pipeline/build_data.py build   # turn pipeline/raw/ into data/*.json
+python pipeline/build_data.py         # both
+```
+
+Each extract is one SoQL query that aggregates and simplifies on the server (median assessed value per community, simplified polygons and so on), so a full refresh is seven small requests. The build step joins everything to the community boundaries, works out each community's centre, assigns service-area values by point in polygon, and measures distances to schools, CTrain stations and City Hall.
+
+Run the ranking tests with:
+
+```bash
+node --test
+```
+
+## How the score works
+
+1. Every measure is turned into a percentile across all communities, flipped where lower is better, so 100 is always the best end.
+2. Your weights (0 to 5) set how much each measure counts. The score is the weighted average percentile.
+3. A community with no value for a measure gets the middle (50) for that measure, so it's neither rewarded nor punished.
+4. In *Find places like…*, the score is 100 minus the weighted distance between the two communities' percentiles.
+
+Percentiles keep one very large value (for example a $2.6M median in a few inner-city communities) from squashing everyone else, which was a weakness of the min-max scaling in the old version.
+
+## Data
+
+All data comes from the [City of Calgary open data portal](https://data.calgary.ca).
+
+| Measure | Dataset | Notes |
+| --- | --- | --- |
+| Boundaries, sector, era | [Community District Boundaries](https://data.calgary.ca/d/surr-xmvs) (`surr-xmvs`) | Residential communities only |
+| Home value, year built | [Current Year Property Assessments (Parcel)](https://data.calgary.ca/d/4bsw-nn7w) (`4bsw-nn7w`) | Median of single detached homes (R110), 2026 roll. Needs 10+ homes |
+| Population, kids under 15 | [2021 Federal Census Population by Community](https://data.calgary.ca/d/f9wk-wej9) (`f9wk-wej9`) | Communities under 100 residents are left out |
+| Property and violent crime, walk and transit scores, green space, graduation rate | [Calgary Equity Index](https://data.calgary.ca/d/xeek-u7v8) (`xeek-u7v8`) | Reported for 113 community service areas, so neighbouring communities share a value. Crime is 2020, scores 2021 |
+| Schools nearby, nearest high school | [School Locations](https://data.calgary.ca/d/fd9t-tdn2) (`fd9t-tdn2`) | K-12 only, straight-line distance from the community centre |
+| Nearest CTrain | [LRT Stations](https://data.calgary.ca/d/2axz-xm4q) (`2axz-xm4q`) | Current stations, straight-line distance |
+
+### What changed since the 2023 version
+
+- **Crime by community (`78gh-n26t`) is no longer public.** The portal now asks for a login. The Calgary Police Service publishes community crime counts as a spreadsheet on its own site instead. This version uses the Equity Index crime rates, which are per 100,000 residents but grouped into service areas. Swapping in the police spreadsheet is a good next step if community-level crime matters to you.
+- **The old property assessment dataset (`6zp6-pxei`) is gone** from the catalogue. It's replaced by Current Year Property Assessments (`4bsw-nn7w`), and the median now uses single detached homes only so communities compare like for like.
+- **The 2019 civic census was the last one**, so population comes from the 2021 federal census by community.
+- **The ranking bug is fixed.** The old `commRanking.py` reversed the scaled crime and value columns (`.values[:, ::-1]`), so crime was compared against value and the other way round.
+- **No API token or third-party packages** are needed any more. The old `creds.py` is kept in `legacy/` only for reference.
+
+## Project layout
+
+```
+index.html              the app
+assets/css/app.css      styles (light and dark)
+assets/js/rank.js       percentiles, scoring and filters (no DOM, tested in Node)
+assets/js/app.js        map (Leaflet), list, charts and controls
+data/                   snapshot the app reads, built by the pipeline
+pipeline/build_data.py  fetch and build
+pipeline/raw/           raw extracts from the portal
+tests/                  node --test
+legacy/                 the 2023 Python scripts
+```
+
+Map tiles are © OpenStreetMap contributors © CARTO. Contains information licensed under the Open Government Licence – City of Calgary.

@@ -1,0 +1,37 @@
+{
+  "built": "2026-12-21",
+  "communities": 204,
+  "cityMedianValue": 761000.0,
+  "sources": [
+    {
+      "id": "surr-xmvs",
+      "name": "Community District Boundaries",
+      "use": "polygons, sector, era"
+    },
+    {
+      "id": "4bsw-nn7w",
+      "name": "Current Year Property Assessments (Parcel)",
+      "use": "median assessed value and year built, single detached (R110)"
+    },
+    {
+      "id": "f9wk-wej9",
+      "name": "2021 Federal Census Population by Community",
+      "use": "population, share aged 0-14"
+    },
+    {
+      "id": "xeek-u7v8",
+      "name": "Calgary Equity Index",
+      "use": "crime rates (2020), walk and transit scores (2021), green space, graduation rate"
+    },
+    {
+      "id": "fd9t-tdn2",
+      "name": "School Locations",
+      "use": "elementary and high schools nearby"
+    },
+    {
+      "id": "2axz-xm4q",
+      "name": "LRT Stations",
+      "use": "distance to the nearest CTrain station"
+    }
+  ]
+}
