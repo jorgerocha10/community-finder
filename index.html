@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calgary community finder</title>
+<meta name="claude:search" content="An interactive ranking of Calgary's residential communities. Weigh home values, crime, schools, green space, CTrain access and commute distance with sliders, set a budget and sectors, and watch a choropleth map of community boundaries, a ranked list and charts update. Works like a neighbourhood score card or house-hunting dashboard built on City of Calgary open data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<header class="band top">
+  <div class="wrap head">
+    <div class="lede">
+      <p class="kicker">Calgary community finder</p>
+      <h1 id="finding">Loading Calgary's communities…</h1>
+      <p id="sub" class="sub">Ranking every residential community on City of Calgary open data.</p>
+    </div>
+    <div class="figs" id="figs" aria-live="polite"></div>
+  </div>
+</header>
+
+<main class="band work">
+  <div class="wrap grid">
+    <section class="mapcol" aria-label="Map">
+      <div class="maphead">
+        <label for="colorBy">Colour map by</label>
+        <select id="colorBy"></select>
+        <label class="chk"><input type="checkbox" id="showLrt" checked> CTrain</label>
+        <label class="chk"><input type="checkbox" id="showSchools"> Schools</label>
+      </div>
+      <div id="map" role="application" aria-label="Map of Calgary communities"></div>
+      <div class="ramp" id="ramp"></div>
+    </section>
+
+    <aside class="controls" aria-label="What matters to you">
+      <div class="seg" role="tablist">
+        <button id="modeRank" role="tab" aria-selected="true">Rank by what matters</button>
+        <button id="modeLike" role="tab" aria-selected="false">Find places like…</button>
+      </div>
+      <div id="likeBox" class="likebox" hidden>
+        <label for="anchor">Communities most like</label>
+        <input id="anchor" list="names" placeholder="Type a community" autocomplete="off">
+        <p class="hint">Uses the same weights to measure how close each community is.</p>
+      </div>
+      <h2>What matters</h2>
+      <div class="chips" id="presets"></div>
+      <div id="weights" class="weights"></div>
+      <h2>Filters</h2>
+      <label for="budget" class="lbl">Home value up to <b id="budgetOut">No limit</b></label>
+      <input type="range" id="budget" min="450000" max="2600000" step="25000" value="2600000">
+      <label class="lbl" for="srg">Area</label>
+      <select id="srg"><option>Any</option><option>Established</option><option>Developing</option></select>
+      <label class="lbl" for="minPop">Population at least</label>
+      <select id="minPop"><option value="0">Any</option><option value="1000">1,000</option><option value="3000">3,000</option><option value="8000">8,000</option></select>
+      <p class="lbl">Sectors</p>
+      <div class="chips" id="sectors"></div>
+      <button id="reset" class="ghost">Reset everything</button>
+    </aside>
+
+    <section class="listcol" aria-label="Ranking">
+      <div class="listhead">
+        <h2 id="listTitle">Top communities</h2>
+        <input id="find" list="names" placeholder="Find a community" autocomplete="off" aria-label="Find a community">
+      </div>
+      <div class="keys" id="keys"></div>
+      <ol id="list" class="list"></ol>
+    </section>
+  </div>
+</main>
+
+<section class="band detail" aria-label="Community profile">
+  <div class="wrap">
+    <div class="dhead">
+      <div>
+        <h2 id="dName">Pick a community</h2>
+        <p id="dMeta" class="sub"></p>
+      </div>
+      <div id="dFigs" class="figs small"></div>
+    </div>
+    <p class="hint">Each strip is every community in the city, with the better end on the right. The tick marks the city median.</p>
+    <div id="strips" class="strips"></div>
+  </div>
+</section>
+
+<section class="band charts">
+  <div class="wrap two">
+    <figure>
+      <figcaption><h2>Score against home value</h2><p class="hint">Up and to the left is more of what you asked for, for less money.</p></figcaption>
+      <svg id="scatter" role="img" aria-label="Scatter of score against home value"></svg>
+    </figure>
+    <figure>
+      <figcaption><h2>Where your matches are</h2><p class="hint">Communities in your filters by sector, and their best score.</p></figcaption>
+      <div id="sectorBars" class="bars"></div>
+    </figure>
+  </div>
+</section>
+
+<footer class="band foot">
+  <div class="wrap">
+    <h2>About the data</h2>
+    <p id="dataNote">All figures come from the City of Calgary open data portal. Crime, walk, transit, green space and graduation figures come from the Calgary Equity Index, which reports them for 113 service areas, so neighbouring communities share those values.</p>
+    <ul id="sources" class="sources"></ul>
+  </div>
+</footer>
+
+<datalist id="names"></datalist>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script type="module" src="assets/js/app.js"></script>
+</body>
+</html>

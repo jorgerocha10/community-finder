@@ -1,0 +1,92 @@
+{
+  "built": "2026-12-25",
+  "crime": {
+    "source": "cps",
+    "period": [
+      "2025-10",
+      "2026-09"
+    ],
+    "prior": [
+      "2024-10",
+      "2025-09"
+    ],
+    "categories": [
+      [
+        "Assault (Non-domestic)",
+        "violent"
+      ],
+      [
+        "Break & Enter - Commercial",
+        "property"
+      ],
+      [
+        "Break & Enter - Dwelling",
+        "property"
+      ],
+      [
+        "Break & Enter - Other Premises",
+        "property"
+      ],
+      [
+        "Commercial Robbery",
+        "violent"
+      ],
+      [
+        "Street Robbery",
+        "violent"
+      ],
+      [
+        "Theft FROM Vehicle",
+        "property"
+      ],
+      [
+        "Theft OF Vehicle",
+        "property"
+      ],
+      [
+        "Violence  'Other' (Non-domestic)",
+        "violent"
+      ]
+    ]
+  },
+  "communities": 204,
+  "cityMedianValue": 761000.0,
+  "sources": [
+    {
+      "id": "surr-xmvs",
+      "name": "Community District Boundaries",
+      "use": "polygons, sector, era"
+    },
+    {
+      "id": "4bsw-nn7w",
+      "name": "Current Year Property Assessments (Parcel)",
+      "use": "median assessed value and year built, single detached (R110)"
+    },
+    {
+      "id": "f9wk-wej9",
+      "name": "2021 Federal Census Population by Community",
+      "use": "population, share aged 0-14"
+    },
+    {
+      "id": "xeek-u7v8",
+      "name": "Calgary Equity Index",
+      "use": "crime rates (2020), walk and transit scores (2021), green space, graduation rate"
+    },
+    {
+      "id": "cps",
+      "name": "Calgary Police Service Community Safety Data",
+      "url": "https://www.calgarypolice.ca/content/dam/police/documents/statistics/Community-Safety-Data-2020-Q3-2026.xlsx",
+      "use": "crime by community, 2025-10 to 2026-09"
+    },
+    {
+      "id": "fd9t-tdn2",
+      "name": "School Locations",
+      "use": "elementary and high schools nearby"
+    },
+    {
+      "id": "2axz-xm4q",
+      "name": "LRT Stations",
+      "use": "distance to the nearest CTrain station"
+    }
+  ]
+}
