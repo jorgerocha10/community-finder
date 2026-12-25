@@ -1,7 +1,53 @@
 {
-  "built": "2026-12-21",
+  "built": "2026-12-25",
   "crime": {
-    "source": "equity"
+    "source": "cps",
+    "period": [
+      "2025-10",
+      "2026-09"
+    ],
+    "prior": [
+      "2024-10",
+      "2025-09"
+    ],
+    "categories": [
+      [
+        "Assault (Non-domestic)",
+        "violent"
+      ],
+      [
+        "Break & Enter - Commercial",
+        "property"
+      ],
+      [
+        "Break & Enter - Dwelling",
+        "property"
+      ],
+      [
+        "Break & Enter - Other Premises",
+        "property"
+      ],
+      [
+        "Commercial Robbery",
+        "violent"
+      ],
+      [
+        "Street Robbery",
+        "violent"
+      ],
+      [
+        "Theft FROM Vehicle",
+        "property"
+      ],
+      [
+        "Theft OF Vehicle",
+        "property"
+      ],
+      [
+        "Violence  'Other' (Non-domestic)",
+        "violent"
+      ]
+    ]
   },
   "communities": 204,
   "cityMedianValue": 761000.0,
@@ -25,6 +71,12 @@
       "id": "xeek-u7v8",
       "name": "Calgary Equity Index",
       "use": "crime rates (2020), walk and transit scores (2021), green space, graduation rate"
+    },
+    {
+      "id": "cps",
+      "name": "Calgary Police Service Community Safety Data",
+      "url": "https://www.calgarypolice.ca/content/dam/police/documents/statistics/Community-Safety-Data-2020-Q3-2026.xlsx",
+      "use": "crime by community, 2025-10 to 2026-09"
     },
     {
       "id": "fd9t-tdn2",
